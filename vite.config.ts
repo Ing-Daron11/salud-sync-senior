@@ -5,7 +5,7 @@ import { componentTagger } from "lovable-tagger";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
-  base: "/salud-sync-senior/", // Base URL for GitHub Pages
+  base: mode === "production" ? "/salud-sync-senior/" : "/", // Use base only in production
   server: {
     host: "::",
     port: 8080,
