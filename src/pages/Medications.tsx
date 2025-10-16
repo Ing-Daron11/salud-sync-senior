@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Menu, User, Search, MessageCircle } from 'lucide-react';
+import { Menu, User, Search, MessageCircle, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { BottomNav } from '@/components/BottomNav';
 import { MedicationCard } from '@/components/MedicationCard';
 import { medications } from '@/data/medications';
 import { useAuth } from '@/contexts/AuthContext';
+import { useCart } from '@/contexts/CartContext';
 import { useNavigate } from 'react-router-dom';
 import {
   DropdownMenu,
@@ -17,6 +18,7 @@ import {
 export default function Medications() {
   const [searchQuery, setSearchQuery] = useState('');
   const { user, logout } = useAuth();
+  const { totalItems } = useCart();
   const navigate = useNavigate();
   
   const filteredMedications = medications.filter(med =>
@@ -28,27 +30,43 @@ export default function Medications() {
     <div className="min-h-screen bg-background pb-20">
       <header className="bg-card border-b border-border sticky top-0 z-40">
         <div className="max-w-md mx-auto flex items-center justify-between p-4">
-          <Button variant="ghost" size="icon">
+          <Button variant="ghost" size="icon" className="hover:bg-primary hover:text-primary-foreground">
             <Menu size={24} />
           </Button>
           
           <h1 className="text-xl font-bold">Medicamentos</h1>
           
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <User size={24} />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem disabled>
-                {user?.name}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={logout}>
-                Cerrar sesión
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="flex items-center gap-2">
+            <Button 
+              variant="ghost" 
+              size="icon"
+              onClick={() => navigate('/cart')}
+              className="relative hover:bg-primary hover:text-primary-foreground"
+            >
+              <ShoppingCart size={24} />
+              {totalItems > 0 && (
+                <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold">
+                  {totalItems > 99 ? '99+' : totalItems}
+                </span>
+              )}
+            </Button>
+            
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="hover:bg-primary hover:text-primary-foreground">
+                  <User size={24} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem disabled>
+                  {user?.name}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={logout}>
+                  Cerrar sesión
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
       </header>
 
